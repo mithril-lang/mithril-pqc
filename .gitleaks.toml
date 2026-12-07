@@ -1,0 +1,8 @@
+# vectors/*.json hold *test* secret keys, derived from public labels (SPEC.md §11).
+# They are intentionally public and must stay byte-stable.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Deterministic public test vectors"
+paths = ['''^vectors/.*\.json$''']

@@ -1,0 +1,148 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typescript:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22, 24]
+    defaults: { run: { working-directory: ts } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "${{ matrix.node }}" }
+      - run: npm ci
+      - run: npm test
+      - name: Vectors are reproducible
+        if: matrix.node == 24
+        run: npm run -s gen-vectors && git diff --exit-code -- ../vectors
+      - name: Interop seal
+        if: matrix.node == 24
+        run: mkdir -p ../interop-out && node scripts/interop.mjs seal ../interop-out
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: interop-ts, path: interop-out/ts.json }
+
+  rust:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        toolchain: [stable, "1.87"]
+    defaults: { run: { working-directory: rust } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Install toolchain
+        run: rustup toolchain install ${{ matrix.toolchain }} --profile minimal -c clippy,rustfmt && rustup override set ${{ matrix.toolchain }}
+      - if: matrix.toolchain == 'stable'
+        run: cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - name: Interop seal
+        if: matrix.toolchain == 'stable'
+        run: mkdir -p ../interop-out && cargo run --locked -q --example interop -- seal ../interop-out
+      - if: matrix.toolchain == 'stable'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: interop-rust, path: interop-out/rust.json }
+
+  python:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        include:
+          - { os: macos-latest, python: "3.13" }
+          - { os: windows-latest, python: "3.13" }
+    defaults: { run: { working-directory: python } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "${{ matrix.python }}" }
+      - run: python -m pip install -e ".[test]"
+      - run: python -m pytest -q
+      - name: Interop seal
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        run: mkdir -p ../interop-out && python tests/interop.py seal ../interop-out
+      - if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: interop-python, path: interop-out/python.json }
+
+  java:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java: [17, 21, 25]
+    defaults: { run: { working-directory: java } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: "${{ matrix.java }}", cache: maven }
+      - run: mvn -B -ntp verify
+      - name: Interop seal
+        if: matrix.java == 21
+        run: |
+          mvn -B -ntp -q dependency:build-classpath -Dmdep.outputFile=target/cp.txt -Dmdep.includeScope=test
+          mkdir -p ../interop-out
+          java -cp "target/classes:target/test-classes:$(cat target/cp.txt)" io.github.mithril_lang.pqc.Interop seal ../interop-out
+      - if: matrix.java == 21
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: interop-java, path: interop-out/java.json }
+
+  interop:
+    name: interop (${{ matrix.lang }} opens all)
+    needs: [typescript, rust, python, java]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [ts, rust, python, java]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { pattern: interop-*, path: interop-out, merge-multiple: true }
+      - name: Expect four inputs
+        run: ls interop-out && test "$(ls interop-out/*.json | wc -l)" -eq 4
+      - if: matrix.lang == 'ts'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - if: matrix.lang == 'ts'
+        working-directory: ts
+        run: npm ci && npm run build && node scripts/interop.mjs open ../interop-out
+      - if: matrix.lang == 'rust'
+        working-directory: rust
+        run: cargo run --locked -q --example interop -- open ../interop-out
+      - if: matrix.lang == 'python'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.13" }
+      - if: matrix.lang == 'python'
+        working-directory: python
+        run: python -m pip install -e . && python tests/interop.py open ../interop-out
+      - if: matrix.lang == 'java'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - if: matrix.lang == 'java'
+        working-directory: java
+        run: |
+          mvn -B -ntp -q -DskipTests test-compile dependency:build-classpath -Dmdep.outputFile=target/cp.txt -Dmdep.includeScope=test
+          java -cp "target/classes:target/test-classes:$(cat target/cp.txt)" io.github.mithril_lang.pqc.Interop open ../interop-out

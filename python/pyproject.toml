@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mithril-pqc"
+version = "0.1.0"
+description = "Hybrid post-quantum envelope encryption (X-Wing: ML-KEM-768 + X25519, HKDF-SHA-256, AES-256-GCM), wire-compatible with the TypeScript, Rust and Java packages."
+readme = "README.md"
+license = "Apache-2.0 OR MIT"
+requires-python = ">=3.10"
+dependencies = ["cryptography>=51.0.1"]
+keywords = ["post-quantum", "ml-kem", "x-wing", "hybrid-kem", "encryption"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Security :: Cryptography",
+  "Development Status :: 3 - Alpha",
+]
+
+[project.urls]
+Homepage = "https://github.com/mithril-lang/mithril-pqc"
+Specification = "https://github.com/mithril-lang/mithril-pqc/blob/main/SPEC.md"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mithril_pqc"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

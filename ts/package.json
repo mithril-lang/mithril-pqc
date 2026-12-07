@@ -1,0 +1,32 @@
+{
+  "name": "@mithril-lang/pqc",
+  "version": "0.1.0",
+  "description": "Hybrid post-quantum envelope encryption (X-Wing: ML-KEM-768 + X25519, HKDF-SHA-256, AES-256-GCM). Cross-language compatible with the Rust, Python and Java packages.",
+  "license": "Apache-2.0 OR MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist", "README.md", "LICENSE-APACHE", "LICENSE-MIT"],
+  "sideEffects": false,
+  "engines": { "node": ">=20.19" },
+  "repository": { "type": "git", "url": "git+https://github.com/mithril-lang/mithril-pqc.git", "directory": "ts" },
+  "homepage": "https://github.com/mithril-lang/mithril-pqc",
+  "keywords": ["post-quantum", "ml-kem", "x-wing", "hybrid-kem", "x25519", "aes-gcm", "hpke", "encryption"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/",
+    "gen-vectors": "npm run build && node scripts/gen-vectors.mjs"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.7.1",
+    "@noble/curves": "2.4.0",
+    "@noble/hashes": "2.4.0",
+    "@noble/ciphers": "2.4.0"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "@types/node": "24.19.4"
+  },
+  "publishConfig": { "access": "public" }
+}

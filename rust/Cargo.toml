@@ -1,0 +1,28 @@
+[package]
+name = "mithril-pqc"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.87"
+description = "Hybrid post-quantum envelope encryption (X-Wing: ML-KEM-768 + X25519, HKDF-SHA-256, AES-256-GCM), wire-compatible with the TypeScript, Python and Java packages."
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/mithril-lang/mithril-pqc"
+readme = "README.md"
+keywords = ["post-quantum", "ml-kem", "x-wing", "hybrid-kem", "encryption"]
+categories = ["cryptography"]
+include = ["src/**", "README.md", "LICENSE-*"]
+
+[dependencies]
+ml-kem = { version = "0.3.4", features = ["zeroize"] }
+x25519-dalek = { version = "3.0.0", features = ["static_secrets", "zeroize"] }
+hkdf = "0.13.0"
+sha2 = "0.11.3"
+sha3 = "0.12.0"
+shake = "0.1.0"
+aes-gcm = { version = "0.11.1", features = ["zeroize"] }
+zeroize = { version = "1.9.2", features = ["derive"] }
+subtle = "2.6.1"
+getrandom = "0.4.4"
+
+[dev-dependencies]
+serde_json = "1.0.157"
+hex = "0.4.3"
