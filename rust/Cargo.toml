@@ -2,7 +2,7 @@
 name = "mithril-pqc"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.87"
+rust-version = "1.89"
 description = "Hybrid post-quantum envelope encryption (X-Wing: ML-KEM-768 + X25519, HKDF-SHA-256, AES-256-GCM), wire-compatible with the TypeScript, Python and Java packages."
 license = "Apache-2.0 OR MIT"
 repository = "https://github.com/mithril-lang/mithril-pqc"

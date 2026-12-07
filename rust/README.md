@@ -22,6 +22,6 @@ let pt = mithril_pqc::open(&env, b"record:42", kp.secret_key())?;
 ```
 
 Built on RustCrypto `ml-kem`, `x25519-dalek`, `sha3`/`shake`, `hkdf` and `aes-gcm`. The crate is
-`#![forbid(unsafe_code)]`, and `SecretKey` zeroizes on drop. MSRV is 1.87.
+`#![forbid(unsafe_code)]`, and `SecretKey` zeroizes on drop. MSRV is 1.89.
 
 License: Apache-2.0 OR MIT.

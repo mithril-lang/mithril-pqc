@@ -151,7 +151,10 @@ fn base64url_strict() {
 
 #[test]
 fn xwing_draft_11_vectors() {
-    let p = concat!(env!("CARGO_MANIFEST_DIR"), "/../vectors/xwing-draft-11.json");
+    let p = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../vectors/xwing-draft-11.json"
+    );
     let x: Value = serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap();
     let vs = x["vectors"].as_array().unwrap();
     assert_eq!(vs.len(), 3);
@@ -163,6 +166,9 @@ fn xwing_draft_11_vectors() {
         let r = kem_encapsulate_deterministic(&pk, &eseed).unwrap();
         assert_eq!(to_hex(&r.kem_ciphertext), s(&v["ct"]));
         assert_eq!(to_hex(&r.shared_secret[..]), s(&v["ss"]));
-        assert_eq!(to_hex(&kem_decapsulate(&h(&v["ct"]), &sk).unwrap()[..]), s(&v["ss"]));
+        assert_eq!(
+            to_hex(&kem_decapsulate(&h(&v["ct"]), &sk).unwrap()[..]),
+            s(&v["ss"])
+        );
     }
 }
