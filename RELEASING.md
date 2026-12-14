@@ -1,5 +1,7 @@
 # Releasing
 
+<!-- ontology-document: doc-releasing -->
+
 ## 1. GitHub (the current registry)
 
 Workflow: `.github/workflows/release-github.yml`. It needs only `GITHUB_TOKEN`; no external

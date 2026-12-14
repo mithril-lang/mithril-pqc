@@ -1,5 +1,7 @@
 # mithril-pqc envelope specification
 
+<!-- ontology-document: doc-spec -->
+
 **Spec version 1.0.0** · wire version `0x01` · algorithm `0x01` (`mpqc1-xwing768-hkdfsha256-aes256gcm`)
 
 This document defines one hybrid public-key encryption envelope and how to build it from

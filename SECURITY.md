@@ -1,5 +1,7 @@
 # Security policy
 
+<!-- ontology-document: doc-security -->
+
 ## Reporting a vulnerability
 
 **Please do not open a public issue, discussion or pull request for a security problem.**

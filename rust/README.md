@@ -1,5 +1,7 @@
 # `mithril-pqc` (Rust)
 
+<!-- ontology-document: doc-rust-readme -->
+
 One implementation of [mithril-pqc](https://github.com/mithril-lang/mithril-pqc): hybrid
 post-quantum envelope encryption (X-Wing = ML-KEM-768 + X25519, then HKDF-SHA-256 and
 AES-256-GCM). It is wire-compatible with the TypeScript, Rust, Python and Java packages. See

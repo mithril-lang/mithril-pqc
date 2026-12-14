@@ -1,5 +1,7 @@
 # mithril-pqc
 
+<!-- ontology-document: doc-readme -->
+
 Hybrid post-quantum envelope encryption with one wire format and four implementations:
 **TypeScript, Rust, Python and Java**.
 
