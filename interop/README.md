@@ -1,5 +1,7 @@
 # Cross-language interop
 
+<!-- ontology-document: doc-interop-readme -->
+
 Each implementation has a small driver with two commands:
 
 | Language | Driver |

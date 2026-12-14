@@ -1,5 +1,7 @@
 # Contributing
 
+<!-- ontology-document: doc-contributing -->
+
 Thank you for helping. Because this is cryptographic code, the bar for changes is
 deliberately high.
 
